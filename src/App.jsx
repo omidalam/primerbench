@@ -1140,6 +1140,142 @@ function Amplify({ cond, tmplRaw, setTmplRaw, fwdRaw, setFwdRaw, revRaw, setRevR
 }
 
 /* ============================================================
+   TAB 4 — ABOUT
+   ============================================================ */
+
+function About() {
+  return (
+    <div className="tabbody about">
+      <div className="abouthero">
+        <h2 className="abouttitle">PrimerBench</h2>
+        <p className="aboutlede">
+          A browser-based tool for evaluating PCR primers — melting temperatures, self- and
+          cross-dimer formation, and hairpin secondary structure. Everything runs client-side,
+          so no sequence data ever leaves your machine.
+        </p>
+        <div className="aboutlinks">
+          <a className="abtn" href="https://omidalam.github.io/primerbench/" target="_blank" rel="noreferrer">Live app</a>
+          <a className="abtn ghost" href="https://github.com/omidalam/primerbench" target="_blank" rel="noreferrer">Source on GitHub</a>
+        </div>
+      </div>
+
+      <div className="aboutsec">
+        <div className="abouth">Why this exists</div>
+        <p>
+          Primer tools tend to be either heavyweight desktop software or web forms that make you
+          re-submit for every change. PrimerBench is built for the common bench case: you have a
+          candidate pair, or a stretch of template you're designing against, and you want
+          immediate feedback as you adjust — not a submit-and-wait loop.
+        </p>
+      </div>
+
+      <div className="aboutsec">
+        <div className="abouth">What's in it</div>
+        <div className="aboutgrid">
+          <div className="aboutcard">
+            <div className="acnum">01</div>
+            <div className="acname">Primer pair</div>
+            <p>Tm, GC, and a suggested annealing temperature for each primer, plus homodimers,
+            the cross-dimer between them, and hairpin detection — with ΔG reported at the
+            annealing temperature, where it actually matters.</p>
+          </div>
+          <div className="aboutcard">
+            <div className="acnum">02</div>
+            <div className="acname">Sequence scanner</div>
+            <p>Paste a stretch of template and drag a selection across it. Tm, self-dimer, and
+            hairpin recalculate live as you move or resize the window — so you can slide along
+            looking for favourable properties instead of guessing and re-submitting.</p>
+            <p className="acnote"><strong>Especially useful for cloning genes.</strong> There the 5′
+            end of a primer is fixed by the construct — a start codon or a junction you have to hit
+            exactly — and only the 3′ end is free to move. Pin the start position, then widen the
+            window to extend the 3′ end until the Tm lands where you want it.</p>
+          </div>
+          <div className="aboutcard">
+            <div className="acnum">03</div>
+            <div className="acname">Amplify</div>
+            <p>In-silico PCR: finds every binding site on both strands, predicts the products,
+            audits the design, and translates the amplicon in any of the six reading frames.</p>
+          </div>
+        </div>
+      </div>
+
+      <div className="callout">
+        <div className="abouth">Why dimers are scored at two temperatures</div>
+        <p>
+          Many Taq-based protocols extend at 68 °C rather than 72 °C. A duplex that is safely
+          melted at the higher temperature can persist at 68 °C and compete with template
+          binding — so a single-temperature check misses it. Dimers here are evaluated at
+          standard annealing conditions <em>and</em> at 68 °C.
+        </p>
+      </div>
+
+      <div className="aboutsec">
+        <div className="abouth">Methods</div>
+        <ul className="aboutlist">
+          <li><strong>Melting temperature</strong> — nearest-neighbor thermodynamics (SantaLucia 1998
+          unified parameters) with monovalent and Mg²⁺ corrections (Owczarzy 2004/2008), computed
+          from the oligo and salt concentrations you set in the top bar.</li>
+          <li><strong>Dimers</strong> — antiparallel complementarity search across all registers,
+          scored from stacking energies, reporting the most stable alignment and flagging 3′-end
+          involvement.</li>
+          <li><strong>Hairpins</strong> — single-stem fold-back search with a size-dependent loop
+          penalty, applied entropically so stability scales correctly with temperature.</li>
+          <li><strong>Translation</strong> — standard genetic code (NCBI table 1).</li>
+        </ul>
+      </div>
+
+      <div className="callout warn">
+        <div className="abouth">Caveats</div>
+        <p>
+          Thermodynamic predictions are a guide, not a guarantee. Calculated values depend on the
+          salt and primer concentrations assumed by the model, and real annealing behaviour is
+          shaped by buffer composition, polymerase, and template context. The dimer and hairpin
+          routines are transparent approximations rather than full partition-function folds. Use
+          the output to rank candidates and flag obvious problems, then validate empirically — a
+          gradient PCR remains the final word.
+        </p>
+      </div>
+
+      <div className="aboutsec">
+        <div className="abouth">Running locally</div>
+        <p>Requires Node.js 20 or later.</p>
+        <div className="cmdrow">
+          <pre className="cmd">{`git clone https://github.com/omidalam/primerbench.git
+cd primerbench
+npm install
+npm run dev`}</pre>
+          <CopyButton
+            text={"git clone https://github.com/omidalam/primerbench.git\ncd primerbench\nnpm install\nnpm run dev"}
+            label="Copy" />
+        </div>
+        <p className="muted small">Then open the URL printed in the terminal. There is nothing to
+        install to use the hosted version — it's fully client-side, and sequences are never uploaded.</p>
+      </div>
+
+      <div className="aboutsec">
+        <div className="abouth">A note on how this was built</div>
+        <p>
+          PrimerBench was designed and built primarily with Claude, Anthropic's AI assistant. The
+          scientific requirements, the thermodynamic conditions being modelled, and the validation
+          of the output are the author's; Claude did the bulk of the implementation.
+        </p>
+        <p>
+          That's worth knowing when reading the code: it was written quickly and iteratively rather
+          than assembled from an established primer-design library. The calculations have been
+          sanity-checked against known primers — but if something looks off, please open an issue.
+        </p>
+      </div>
+
+      <div className="aboutfoot">
+        <span>MIT licensed</span>
+        <span className="dot">·</span>
+        <span>Issues and corrections welcome on GitHub</span>
+      </div>
+    </div>
+  );
+}
+
+/* ============================================================
    CONDITIONS BAR + APP SHELL
    ============================================================ */
 
@@ -1203,6 +1339,7 @@ export default function App() {
         <button className={`tab ${tab === "pair" ? "active" : ""}`} onClick={() => setTab("pair")}>Primer pair</button>
         <button className={`tab ${tab === "scan" ? "active" : ""}`} onClick={() => setTab("scan")}>Sequence scanner</button>
         <button className={`tab ${tab === "amp" ? "active" : ""}`} onClick={() => setTab("amp")}>Amplify</button>
+        <button className={`tab ${tab === "about" ? "active" : ""}`} onClick={() => setTab("about")}>About</button>
       </nav>
 
       <main className="content">
@@ -1225,6 +1362,7 @@ export default function App() {
             minAnneal={store.ampMin} setMinAnneal={set.ampMin}
             frame={store.ampFrame} setFrame={set.ampFrame} />
         )}
+        {tab === "about" && <About />}
       </main>
 
       <footer className="foot">
@@ -1362,6 +1500,41 @@ const CSS = `
 .selinfo strong{font-family:'JetBrains Mono',monospace;color:var(--primary-deep);}
 .framecopy{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto;}
 .sectionnote{font-size:11.5px;color:var(--muted);margin:2px 2px 0;line-height:1.5;}
+
+/* About tab */
+.about{max-width:820px;}
+.about p{font-size:13.5px;line-height:1.65;margin:0 0 10px;color:var(--ink);}
+.about p:last-child{margin-bottom:0;}
+.abouthero{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--primary);border-radius:14px;padding:22px 24px;}
+.abouttitle{font-size:26px;font-weight:700;letter-spacing:-0.03em;margin:0 0 8px;}
+.aboutlede{font-size:14.5px !important;line-height:1.6 !important;color:var(--muted) !important;max-width:62ch;}
+.aboutlinks{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;}
+.abtn{font-size:12.5px;font-weight:600;text-decoration:none;padding:8px 15px;border-radius:8px;background:var(--primary);color:#fff;border:1px solid var(--primary);transition:opacity .15s;}
+.abtn:hover{opacity:.88;}
+.abtn.ghost{background:transparent;color:var(--primary-deep);}
+.abtn.ghost:hover{background:var(--primary-soft);opacity:1;}
+.abtn:focus-visible{outline:2px solid var(--primary);outline-offset:2px;}
+.aboutsec{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px 22px;}
+.abouth{font-size:11px;text-transform:uppercase;letter-spacing:0.1em;font-weight:700;color:var(--primary-deep);margin-bottom:9px;}
+.aboutgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;}
+@media(max-width:760px){.aboutgrid{grid-template-columns:1fr;}}
+.aboutcard{background:var(--panel-2);border:1px solid var(--line);border-radius:11px;padding:14px 15px;}
+.aboutcard p{font-size:12.5px !important;line-height:1.6 !important;color:var(--muted) !important;margin:0 !important;}
+.acnum{font-family:'JetBrains Mono',monospace;font-size:10.5px;color:var(--line-strong);font-weight:700;letter-spacing:0.08em;}
+.acnote{margin-top:10px !important;padding-top:9px;border-top:1px dashed var(--line-strong);color:var(--ink) !important;}
+.acnote strong{color:var(--primary-deep);}
+.acname{font-size:14px;font-weight:700;margin:2px 0 7px;letter-spacing:-0.01em;}
+.callout{background:var(--primary-soft);border:1px solid var(--primary);border-radius:14px;padding:18px 22px;}
+.callout.warn{background:var(--amber-soft);border-color:var(--amber);}
+.callout.warn .abouth{color:var(--amber);}
+.aboutlist{margin:0;padding-left:18px;}
+.aboutlist li{font-size:13px;line-height:1.65;margin-bottom:9px;}
+.aboutlist li:last-child{margin-bottom:0;}
+.aboutlist strong{color:var(--primary-deep);}
+.cmdrow{display:flex;align-items:flex-start;gap:10px;margin:4px 0 10px;}
+.cmd{flex:1;font-family:'JetBrains Mono',monospace;font-size:12.5px;line-height:1.7;background:var(--panel-2);border:1px solid var(--line);border-radius:9px;padding:12px 14px;margin:0;overflow-x:auto;color:var(--ink);}
+.aboutfoot{display:flex;gap:9px;flex-wrap:wrap;font-size:11.5px;color:var(--muted);padding:2px 4px;}
+.dot{color:var(--line-strong);}
 
 .chip{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;padding:3px 9px;border-radius:20px;white-space:nowrap;}
 .chip-ok{background:var(--primary-soft);color:var(--primary-deep);}
